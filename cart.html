@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>কার্ট - মোল্লা স্টোর</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .cart-page {
+            padding-top: 110px;
+            min-height: 75vh;
+        }
+
+        .cart-title {
+            color: var(--navy-blue);
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--golden-color);
+            padding-bottom: 10px;
+        }
+
+        .cart-items-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .cart-item-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: var(--white-color);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.0784313725490196);
+        }
+
+        .cart-item-card img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            flex-shrink: 0;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-info h3 {
+            color: var(--navy-blue);
+            margin-bottom: 8px;
+        }
+
+        .cart-item-info p {
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        .empty-cart {
+            text-align: center;
+            background: white;
+            padding: 40px 20px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .empty-cart h3 {
+            color: var(--navy-blue);
+            margin-bottom: 15px;
+        }
+
+        .cart-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            gap: 10px;
+        }
+
+        .cart-total {
+            background: var(--navy-blue);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .cart-item-card {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+
+            .cart-item-card img {
+                width: 100%;
+                height: 220px;
+            }
+
+            .cart-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .cart-actions .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="navbar">
+
+        <div class="logo">
+            মোল্লা স্টোর
+        </div>
+
+        <a href="index.html" class="btn btn-primary">
+            হোম
+        </a>
+
+    </header>
+
+
+    <!-- MAIN -->
+    <main class="container cart-page">
+
+        <h2 class="cart-title">
+            🛒 আপনার কার্ট
+        </h2>
+
+        <!-- CART ITEMS -->
+        <div id="cartItemsList" class="cart-items-container">
+        </div>
+
+
+        <!-- CART ACTIONS -->
+        <div id="cartActions" class="cart-actions" style="display:none;">
+
+            <div class="cart-total">
+                মোট পণ্য:
+                <span id="cartTotal">০</span>
+                টি
+            </div>
+
+            <button
+                class="btn btn-danger"
+                onclick="clearCart()">
+                সব পণ্য মুছুন
+            </button>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer id="footer">
+
+        <div class="footer-container">
+
+            <div>
+                <h3>মোল্লা স্টোর</h3>
+
+                <p>
+                    মিঞা শপিং, হাজারী গলি,
+                    চট্টগ্রাম, বাংলাদেশ
+                </p>
+
+                <p>
+                    মোবাইল: ০১২২২২২২২২২ |
+                    হোয়াটসঅ্যাপ: ০১২২২২২২২২২
+                </p>
+            </div>
+
+            <div>
+                <h3>গুরুত্বপূর্ণ লিংক</h3>
+
+                <p>
+                    <a href="index.html#home">হোম</a> |
+                    <a href="index.html#products">পণ্যসমূহ</a> |
+                    <a href="index.html#about">আমাদের সম্পর্কে</a> |
+                    <a href="index.html#contact">যোগাযোগ</a>
+                </p>
+            </div>
+
+        </div>
+
+        <div class="copyright">
+            &copy; ২০২৬ মোল্লা স্টোর।
+            সর্বস্বত্ব সংরক্ষিত।
+        </div>
+
+    </footer>
+
+
+    <script>
+
+        // ================================
+        // CART LOAD
+        // ================================
+
+        function loadCartItems() {
+
+            const container =
+                document.getElementById("cartItemsList");
+
+            const actions =
+                document.getElementById("cartActions");
+
+            const total =
+                document.getElementById("cartTotal");
+
+
+            let cartItems = [];
+
+            try {
+
+                cartItems =
+                    JSON.parse(
+                        localStorage.getItem("mollah_cart")
+                    ) || [];
+
+            } catch (error) {
+
+                cartItems = [];
+
+            }
+
+
+            container.innerHTML = "";
+
+
+            // কার্ট খালি
+            if (cartItems.length === 0) {
+
+                container.innerHTML = `
+                    <div class="empty-cart">
+
+                        <h3>
+                            🛒 আপনার কার্টটি খালি!
+                        </h3>
+
+                        <p>
+                            পছন্দের পণ্য কার্টে যোগ করুন।
+                        </p>
+
+                        <br>
+
+                        <a
+                            href="index.html#products"
+                            class="btn btn-primary">
+                            পণ্য দেখুন
+                        </a>
+
+                    </div>
+                `;
+
+                actions.style.display = "none";
+
+                return;
+            }
+
+
+            // ACTIONS SHOW
+            actions.style.display = "flex";
+
+
+            total.textContent =
+                toBanglaNumber(cartItems.length);
+
+
+            // পণ্য দেখানো
+            cartItems.forEach((item, index) => {
+
+                const div =
+                    document.createElement("div");
+
+                div.className =
+                    "cart-item-card";
+
+
+                // নিরাপদভাবে HTML তৈরি
+                const img =
+                    document.createElement("img");
+
+                img.src =
+                    item.image || "";
+
+                img.alt =
+                    item.name || "পণ্য";
+
+
+                const info =
+                    document.createElement("div");
+
+                info.className =
+                    "cart-item-info";
+
+
+                const title =
+                    document.createElement("h3");
+
+                title.textContent =
+                    item.name || "নাম নেই";
+
+
+                const category =
+                    document.createElement("p");
+
+                category.innerHTML =
+                    "<strong>ক্যাটাগরি:</strong> ";
+
+                category.append(
+                    document.createTextNode(
+                        item.category || ""
+                    )
+                );
+
+
+                const desc =
+                    document.createElement("p");
+
+                desc.textContent =
+                    item.desc || "";
+
+
+                info.appendChild(title);
+                info.appendChild(category);
+                info.appendChild(desc);
+
+
+                const removeBtn =
+                    document.createElement("button");
+
+                removeBtn.className =
+                    "btn btn-danger";
+
+                removeBtn.textContent =
+                    "সরিয়ে ফেলুন";
+
+                removeBtn.onclick =
+                    function () {
+
+                        removeCartItem(index);
+
+                    };
+
+
+                div.appendChild(img);
+                div.appendChild(info);
+                div.appendChild(removeBtn);
+
+
+                container.appendChild(div);
+
+            });
+
+        }
+
+
+        // ================================
+        // REMOVE SINGLE PRODUCT
+        // ================================
+
+        function removeCartItem(index) {
+
+            let cartItems = [];
+
+            try {
+
+                cartItems =
+                    JSON.parse(
+                        localStorage.getItem("mollah_cart")
+                    ) || [];
+
+            } catch (error) {
+
+                cartItems = [];
+
+            }
+
+
+            if (
+                index < 0 ||
+                index >= cartItems.length
+            ) {
+                return;
+            }
+
+
+            const removed =
+                cartItems[index];
+
+
+            cartItems.splice(index, 1);
+
+
+            localStorage.setItem(
+                "mollah_cart",
+                JSON.stringify(cartItems)
+            );
+
+
+            alert(
+                (removed.name || "পণ্য") +
+                " কার্ট থেকে সরানো হয়েছে।"
+            );
+
+
+            loadCartItems();
+
+        }
+
+
+        // ================================
+        // CLEAR CART
+        // ================================
+
+        function clearCart() {
+
+            const confirmDelete =
+                confirm(
+                    "আপনি কি সব পণ্য কার্ট থেকে মুছে ফেলতে চান?"
+                );
+
+
+            if (!confirmDelete) {
+                return;
+            }
+
+
+            localStorage.removeItem(
+                "mollah_cart"
+            );
+
+
+            loadCartItems();
+
+        }
+
+
+        // ================================
+        // BANGLA NUMBER
+        // ================================
+
+        function toBanglaNumber(number) {
+
+            const numbers = [
+                "০","১","২","৩","৪",
+                "৫","৬","৭","৮","৯"
+            ];
+
+
+            return String(number).replace(
+                /\d/g,
+                digit => numbers[digit]
+            );
+
+        }
+
+
+        // ================================
+        // PAGE LOAD
+        // ================================
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                loadCartItems();
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>

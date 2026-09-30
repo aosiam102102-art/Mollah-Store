@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>মোল্লা স্টোর - জুয়েলারি এবং বক্স আইটেম</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- হেডার সেকশন -->
+    <header class="navbar">
+        <div class="logo">মোল্লা স্টোর</div>
+        <div class="menu-btn" id="menuToggle">মেনু</div>
+    </header> <!--category-- ওভারলে ও সাইডবার মেনু -->
+    <div class="overlay" id="overlay"></div>
+    <nav class="sidebar" id="sidebar">
+        <ul>
+            <li><a href="#home" class="nav-link">হোম</a></li>
+            <li><a href="#products" class="nav-link">পণ্যসমূহ</a></li>
+            <li><a href="#about" class="nav-link">আমাদের সম্পর্কে</a></li>
+            <li><a href="#contact" class="nav-link">যোগাযোগ</a></li>
+            <li><a href="#footer" class="nav-link">ফুটার</a></li>
+            <li><a href="#admin" class="nav-link">কন্ট্রোল প্যানেল</a></li>
+        </ul>
+    </nav>
+
+    <!-- মূল বিষয়বস্তু -->
+    <main>
+        <!-- হিরো সেকশন -->
+        <section id="home" class="hero-section">
+            <div class="hero-content">
+                <h1>আপনাকে মোল্লা স্টোরে স্বাগতম</h1>
+                <p>প্রয়োজন মতো পণ্য অর্ডার করুন।</p>
+                <p class="hero-categories">
+                    <strong>আমাদের ক্যাটাগরিগুলো হলো:</strong> আংটি, নেকলেস, পাথর (হীরা, রুবি/চুনি, নীলা, পান্না, পোখরাজ, অ্যামেথিস্ট, ওপাল, মুক্তা ইত্যাদি), রূপা (নূপুর, ব্রেসলেট, বালা, চুড়ি), নাকফুল, সোনার গহনা, বক্স।
+                </p>
+                <a href="#products" class="btn btn-primary">এখনই ঘুরে দেখুন</a>
+            </div>
+        </section>
+
+        <!-- মূল প্রোডাক্ট ও ক্যাটাগরি সেকশন -->
+        <section id="products" class="container">
+            <div id="categoryFilter" class="category-buttons">
+                <button class="cat-btn active" onclick="filterCategory('সকল', this)">সকল</button>
+                <button class="cat-btn" onclick="filterCategory('আংটি', this)">আংটি</button>
+                <button class="cat-btn" onclick="filterCategory('নেকলেস', this)">নেকলেস</button>
+                <button class="cat-btn" onclick="filterCategory('পাথর', this)">পাথর</button>
+                <button class="cat-btn" onclick="filterCategory('রূপা', this)">রূপা</button>
+                <button class="cat-btn" onclick="filterCategory('নাকফুল', this)">নাকফুল</button>
+                <button class="cat-btn" onclick="filterCategory('সোনার গহনা', this)">সোনার গহনা</button>
+                <button class="cat-btn" onclick="filterCategory('বক্স', this)">বক্স</button>
+            </div>
+
+            <div id="productDisplayArea">
+                <!-- ডাইনামিক প্রোডাক্ট কার্ড যুক্ত হবে -->
+            </div>
+        </section>
+
+        <!-- আমাদের সম্পর্কে -->
+        <section id="about" class="container about-section">
+            <h2>আমাদের সম্পর্কে</h2>
+            <p>মোল্লা স্টোর একটি বিশ্বস্ত প্রতিষ্ঠান। আমাদের ঠিকানা: মিঞা শপিং, হাজারী গলি, চট্টগ্রাম, বাংলাদেশ। আমরা মানসম্মত জুয়েলারি এবং বিভিন্ন ডিজাইনের বক্স সরবরাহ করে থাকি।</p>
+        </section>
+
+        <!-- যোগাযোগ সেকশন -->
+        <section id="contact" class="container contact-section">
+            <h2>যোগাযোগ করুন</h2>
+            <div class="contact-wrapper">
+                <form id="complaintForm" class="contact-form">
+                    <h3>আপনার মতামত বা অভিযোগ জানান</h3>
+                    <input type="text" id="fname" placeholder="প্রথম নাম" required>
+                    <input type="text" id="lname" placeholder="শেষ নাম" required>
+                    <input type="email" id="email" placeholder="ইমেইল ঠিকানা" required>
+                    <textarea id="complaint" rows="4" placeholder="আপনার বার্তা বা অভিযোগ লিখুন..." required></textarea>
+                    <button type="submit" class="btn btn-primary">জমা দিন</button>
+                </form>
+
+                <div class="contact-info">
+                    <h3>মোল্লা স্টোর এর তথ্য</h3>
+                    <p><strong>ঠিকানা:</strong> মিঞা শপিং, হাজারী গলি, চট্টগ্রাম, বাংলাদেশ</p>
+                    <p><strong>মোবাইল নম্বর:</strong> ০১২২২২২২২২২</p>
+                    <p><strong>হোয়াটসঅ্যাপ নম্বর:</strong> ০১২২২২২২২২২</p>
+                </div>
+            </div>
+
+            <!-- জিপিএস লোকেশন -->
+            <div class="map-container">
+                <h3>আমাদের লোকেশন (মানচিত্র)</h3>
+                <iframe src="https://maps.google.com/maps?q=Hazari%20Lane,%20Chittagong&t=&z=15&ie=UTF8&iwloc=&output=embed" width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+        </section>
+
+        <!-- কন্ট্রোল প্যানেল (এডমিন সেকশন) -->
+        <!-- কন্ট্রোল প্যানেল (এডমিন সেকশন) -->
+<section id="admin" class="container admin-section">
+    <h2>কন্ট্রোল প্যানেল (এডমিন)</h2>
+    
+    <div id="adminAuth">
+        <p>পাসওয়ার্ড দিন:</p>
+        <input type="password" id="adminPass" placeholder="পাসওয়ার্ড দিন">
+        <button type="button" class="btn btn-primary" onclick="loginAdmin()">প্রবেশ করুন</button>
+    </div>
+
+    <div id="adminPanel" style="display: none; margin-top: 20px;">
+        <h3>নতুন পণ্য যুক্ত করুন</h3>
+        <form id="addProductForm">
+            <input type="text" id="prodTitle" placeholder="পণ্যের নাম" required>
+            <select id="prodCategory" required>
+                <option value="আংটি">আংটি</option>
+                <option value="নেকলেস">নেকলেস</option>
+                <option value="পাথর">পাথর</option>
+                <option value="রূপা">রূপা</option>
+                <option value="নাকফুল">নাকফুল</option>
+                <option value="সোনার গহনা">সোনার গহনা</option>
+                <option value="বক্স">বক্স</option>
+            </select>
+            <label style="display:block; margin: 5px 0;">গ্যালারি থেকে ছবি আপলোড করুন:</label>
+            <input type="file" id="prodImgFile" accept="image/*" required>
+            <textarea id="prodDesc" placeholder="পণ্যের বিবরণ" required></textarea>
+            <button type="submit" class="btn btn-primary">পণ্য সেভ করুন</button>
+        </form>
+
+        <hr style="margin: 30px 0; border: 1px solid var(--golden-color);">
+
+        <h3>পণ্য ব্যবস্থাপনা</h3>
+        <div id="adminProductList"></div>
+
+        <hr style="margin: 30px 0; border: 1px solid var(--golden-color);">
+
+        <!-- গ্রাহকদের বার্তা দেখার জায়গা -->
+        <h3 style="color: var(--navy-blue); margin-bottom: 15px;">গ্রাহকদের অভিযোগ ও বার্তা</h3>
+        <div id="complaintsList" style="min-height: 50px; background: #fff; padding: 10px; border-radius: 6px;">
+            <!-- কমেন্টগুলো এখানে ডাইনামিকভাবে চলে আসবে -->
+        </div>
+    </div>
+</section>
+    </main>
+
+    <!-- ভাসমান কার্ট বাটন -->
+    <div class="floating-cart" onclick="window.location.href='cart.html'">
+        কার্ট
+        <span class="cart-count" id="cartBadge">০</span>
+    </div>
+
+    <!-- ফুটার সেকশন -->
+  <div class="important-note">
+    <p><span>বি:দ্র:</span> ওয়েবসাইটটি পরিক্ষার জন্য--</p>
+  </div>
+    <footer id="footer">
+        <div class="footer-container">
+            <div>
+                <h3>মোল্লা স্টোর</h3>
+                <p>মিঞা শপিং, হাজারী গলি, চট্টগ্রাম, বাংলাদেশ</p>
+                <p>মোবাইল: ০১২২২২২২২২২ | হোয়াটসঅ্যাপ: ০১২২২২২২২২২</p>
+            </div>
+            <div>
+                <h3>গুরুত্বপূর্ণ লিংক</h3>
+                <p><a href="#home">হোম</a> | <a href="#products">পণ্যসমূহ</a> | <a href="#about">আমাদের সম্পর্কে</a> | <a href="#contact">যোগাযোগ</a></p>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; ২০২৬ মোল্লা স্টোর। '@siস্বত্ব সংরক্ষিত।
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+
+
+<!-- ফুল স্ক্রিন ছবি দেখার পপআপ (Lightbox Modal) -->
+<div id="imageModal" class="image-modal" onclick="closeImageModal()">
+    <span class="close-modal">&times;</span>
+    <img class="modal-content" id="fullImage">
+    <div id="modalCaption"></div>
+</div>
+                  
+</body>
+</html>
