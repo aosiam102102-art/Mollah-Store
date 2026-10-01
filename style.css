@@ -379,6 +379,7 @@ body {
 }
 .important-note p{
   font-size: 25px;
+  color: red;
 }
 .important-note p span{
   color: #129d3c;
