@@ -178,15 +178,27 @@ if (complaintForm) {
 }
 
 // ৭. এডমিন প্যানেল লজিক ও কমেন্ট দেখা
-function loginAdmin() {
-    const pass = document.getElementById('adminPass').value;
-    if (pass === '@siam102102') {
+const DEFAULT_ADMIN = {"salt": "14e06f10ae48d01d954e999531950d87", "hash": "ec2d7a1b79b342935fead27a8638590bed0ea9d51ca48cac80b2f9c7749ab922"};
+async function pwHash(pass, salt) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+    const bytes = new Uint8Array(salt.match(/../g).map(h => parseInt(h, 16)));
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes, iterations: 200000 }, key, 256);
+    return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function loginAdmin() {
+    let rec = DEFAULT_ADMIN;
+    try {
+        const r = await fetch('admin.json', { cache: 'no-store' });
+        if (r.ok) rec = await r.json();
+        else if (r.status !== 404) throw new Error();
+    } catch { alert("ইন্টারনেট সমস্যা, আবার চেষ্টা করুন।"); return; }
+    if (await pwHash(document.getElementById('adminPass').value, rec.salt) === rec.hash) {
         document.getElementById('adminAuth').style.display = 'none';
         document.getElementById('adminPanel').style.display = 'block';
         loadAdminProducts();
-        loadComplaints(); // এডমিন প্রবেশের পর সব কমেন্ট লোড হবে
+        loadComplaints();
     } else {
-        alert("ভুল পাসওয়ার্ড!");
+        alert("ভুল পাসওয়ার্ড!");
     }
 }
 
@@ -398,3 +410,40 @@ if (area) {
   new MutationObserver(filter).observe(area, { childList: true });
 }
 })();
+
+// ===== সবার জন্য পণ্য: products.json =====
+(() => {
+const KEY = 'mollah_products_v3';
+fetch('products.json', { cache: 'no-store' })
+  .then(r => r.ok ? r.text() : null)
+  .then(text => {
+    if (!text || text === localStorage.getItem('mollah_published')) return;
+    if (!Array.isArray(JSON.parse(text))) return;
+    localStorage.setItem(KEY, text);
+    try { localStorage.setItem('mollah_published', text); } catch {}
+    displayProducts();
+  })
+  .catch(() => {});
+
+const panel = document.getElementById('adminPanel');
+if (!panel) return;
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'btn btn-primary';
+btn.textContent = 'সবার জন্য প্রকাশ করুন (products.json ডাউনলোড)';
+btn.onclick = () => {
+  const data = localStorage.getItem(KEY) || JSON.stringify(defaultProducts);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  a.download = 'products.json';
+  a.click();
+};
+panel.prepend(btn);
+})();
+
+// ===== পাসওয়ার্ড বদলানো =====
+(() => {
+const panel = document.getElementById('adminPanel');
+if (!panel) return;
+const form = document.createElement('form');
+form.innerHTML = '<h3>পাসওয়ার্ড বদলান</h3><input type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষ
