@@ -325,3 +325,76 @@ document.addEventListener('DOMContentLoaded', () => {
     displayProducts();
     updateCartCount();
 });
+
+// ===== Advanced update: khoj, cart, WhatsApp order =====
+(() => {
+const WA = '8801820939719';
+const $ = s => document.querySelector(s);
+const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const read = () => { try { return JSON.parse(localStorage.getItem('mollah_cart')) || []; } catch { return []; } };
+const save = c => { localStorage.setItem('mollah_cart', JSON.stringify(c)); updateCartCount(); };
+const send = text => window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(text), '_blank');
+
+document.head.append(make('style', { textContent: `
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#0d1b46;color:#fff;border:1px solid #c9a13b;padding:10px 18px;border-radius:30px;z-index:3000;max-width:90%}
+#search{display:block;width:100%;max-width:420px;margin:0 auto 20px;padding:12px 18px;border:2px solid #c9a13b;border-radius:30px;font:inherit}
+#cartBox{width:min(440px,92vw);max-height:85vh;margin:auto;border:3px solid #c9a13b;border-radius:12px;padding:18px;color:#0d1b46}
+#cartBox::backdrop{background:#000a}
+#cartBox .line{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ddd}
+#cartBox .line b{flex:1}#cartBox button{padding:6px 12px}
+#cartBox input,#cartBox textarea{width:100%;margin-top:8px;padding:10px;font:inherit}
+.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:600px){.product-grid{gap:6px!important}.card-body{padding:6px!important;font-size:12px}.card-actions{flex-direction:column}.card .btn{padding:6px 2px;font-size:11px}}
+` }));
+
+let timer;
+const toast = msg => { $('#toast')?.remove(); document.body.append(make('div', { id: 'toast', textContent: msg, role: 'status' })); clearTimeout(timer); timer = setTimeout(() => $('#toast')?.remove(), 2500); };
+
+window.addToCart = id => {
+  const p = (JSON.parse(localStorage.getItem('mollah_products_v3')) || defaultProducts).find(x => x.id === id);
+  if (p) { save([...read(), p]); toast(p.name + ' কার্টে যোগ হয়েছে'); }
+};
+
+const box = make('dialog', { id: 'cartBox' });
+document.body.append(box);
+function draw() {
+  const items = new Map();
+  read().forEach(p => items.set(p.id, { ...p, qty: (items.get(p.id)?.qty || 0) + 1 }));
+  const rows = [...items.values()].map(p => make('div', { className: 'line' }, make('b', { textContent: p.name }),
+    make('button', { type: 'button', textContent: '−', onclick: () => { const c = read(); c.splice(c.findIndex(x => x.id === p.id), 1); save(c); draw(); } }),
+    make('span', { textContent: p.qty }),
+    make('button', { type: 'button', textContent: '+', onclick: () => { save([...read(), p]); draw(); } })));
+  const name = make('input', { placeholder: 'আপনার নাম', required: true });
+  const address = make('textarea', { placeholder: 'ঠিকানা', required: true });
+  const form = make('form', {}, name, address, make('button', { className: 'btn btn-primary', textContent: 'WhatsApp এ অর্ডার পাঠান' }));
+  form.onsubmit = e => { e.preventDefault(); send(`নতুন অর্ডার\n${[...items.values()].map(p => p.name + ' x ' + p.qty).join('\n')}\nনাম: ${name.value}\nঠিকানা: ${address.value}`); };
+  box.replaceChildren(make('h2', { textContent: 'আপনার কার্ট' }), ...(rows.length ? [...rows, form] : [make('p', { textContent: 'কার্ট খালি।' })]),
+    make('button', { className: 'btn btn-secondary', textContent: 'বন্ধ করুন', onclick: () => box.close() }));
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.floating-cart')) return;
+  e.preventDefault(); e.stopPropagation(); draw(); box.showModal();
+}, true);
+
+window.orderNow = name => send('আমি অর্ডার করতে চাই: ' + name);
+
+const old = $('#complaintForm');
+if (old) {
+  const form = old.cloneNode(true);
+  old.replaceWith(form);
+  form.onsubmit = e => { e.preventDefault(); const v = id => $('#' + id).value; send(`অভিযোগ/বার্তা\nনাম: ${v('fname')} ${v('lname')}\nইমেইল: ${v('email')}\n${v('complaint')}`); };
+}
+
+const area = $('#productDisplayArea');
+if (area) {
+  const search = make('input', { id: 'search', type: 'search', placeholder: 'পণ্য খুঁজুন' });
+  area.before(search);
+  const filter = () => {
+    const q = search.value.trim().toLowerCase();
+    area.querySelectorAll('.card').forEach(c => c.style.display = c.textContent.toLowerCase().includes(q) ? '' : 'none');
+    area.querySelectorAll('.product-grid').forEach(g => { const none = ![...g.children].some(c => c.style.display !== 'none'); g.style.display = g.previousElementSibling.style.display = none ? 'none' : ''; });
+  };
+  search.oninput = filter;
+  new MutationObserver(filter).observe(area, { childList: true });
+}
+})();
